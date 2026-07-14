@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Clip Library — Custom Layer Mockup</title>
+<style>
+  :root {
+    --orange: #B5651D;
+    --dark: #3A3A3A;
+    --mid: #6B6B6B;
+    --panel: #F4F1EC;
+    --rule: #D9D3C7;
+    --bg: #FCFBF9;
+    --success: #6B8F71;
+    --star: #D9A441;
+    --drone: #5B84B1;
+    --interview: #C1666B;
+    --broll: #8C8C8C;
+    --nature: #6B8F71;
+    --urban: #8C6BB1;
+    --timelapse: #D9A441;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px;
+    background: var(--bg);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--dark);
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--dark);
+  }
+  p.sub {
+    margin: 0 0 24px;
+    color: var(--mid);
+    font-size: 14px;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 16px;
+    border: 1px solid var(--rule);
+    background: #fff;
+    color: var(--dark);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .chip.active {
+    border-color: var(--orange);
+    background: #FBEFE4;
+    color: var(--orange);
+    font-weight: 600;
+  }
+  .right-controls { display: flex; align-items: center; gap: 10px; }
+  .segmented {
+    display: flex;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .segmented button {
+    height: 32px;
+    padding: 0 14px;
+    border: none;
+    border-right: 1px solid var(--rule);
+    background: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--dark);
+  }
+  .segmented button:last-child { border-right: none; }
+  .segmented button.active { background: var(--panel); font-weight: 600; }
+  .fav-toggle {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--dark);
+    font-family: inherit;
+  }
+  .layout { display: flex; gap: 20px; align-items: flex-start; }
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .thumb {
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .thumb svg { opacity: 0.85; }
+  .card-body { padding: 10px 12px 12px; }
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .filename {
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .star-btn {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 2px;
+    display: flex;
+    flex-shrink: 0;
+  }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--mid);
+    font-family: "Consolas", monospace;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .copy-btn {
+    margin-top: 8px;
+    width: 100%;
+    height: 28px;
+    font-size: 11px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: inherit;
+    color: var(--dark);
+  }
+  .copy-btn:hover { background: var(--panel); }
+  .sidebar {
+    display: none;
+    width: 200px;
+    flex-shrink: 0;
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 14px;
+    border: 1px solid var(--rule);
+  }
+  .sidebar h3 { font-size: 13px; margin: 0 0 10px; }
+  .sidebar .fav-row {
+    font-size: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--rule);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sidebar .empty { font-size: 12px; color: var(--mid); }
+</style>
+</head>
+<body>
+
+<h1>Interactive mockup of a custom clip-library layer</h1>
+<p class="sub">Topic chip filters, a used/unused toggle, one-click copy file path, and a favorites sidebar.</p>
+
+<div class="controls">
+  <div class="chips" id="chips"></div>
+  <div class="right-controls">
+    <div class="segmented" id="usedToggle"></div>
+    <button class="fav-toggle" id="favToggle">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>
+      <span id="favCount">0</span>
+    </button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="grid" id="grid"></div>
+  <div class="sidebar" id="sidebar">
+    <h3>Favorites</h3>
+    <div id="favList"></div>
+    <p class="empty" id="favEmpty">Star a clip to pin it here.</p>
+  </div>
+</div>
+
+<script>
+const TAGS = ['Drone','Interview','B-Roll','Nature','Urban','Timelapse'];
+const COLORVAR = {Drone:'--drone', Interview:'--interview', 'B-Roll':'--broll', Nature:'--nature', Urban:'--urban', Timelapse:'--timelapse'};
+
+const clips = [
+  {n:'Drone_Sunset_Ridge_04.mp4', tag:'Drone', dur:'0:42', used:true},
+  {n:'Interview_JohnB_Take3.mov', tag:'Interview', dur:'4:15', used:false},
+  {n:'Market_Crowd_Handheld.mp4', tag:'Urban', dur:'1:08', used:false},
+  {n:'Forest_Canopy_Pan.mp4', tag:'Nature', dur:'0:55', used:true},
+  {n:'Skyline_Timelapse_Dusk.mp4', tag:'Timelapse', dur:'2:30', used:false},
+  {n:'BRoll_Coffee_Pour.mp4', tag:'B-Roll', dur:'0:18', used:true},
+  {n:'Drone_Coastline_Wide.mp4', tag:'Drone', dur:'1:12', used:false},
+  {n:'Interview_MayaK_Take1.mov', tag:'Interview', dur:'6:02', used:false},
+  {n:'Alley_NightWalk.mp4', tag:'Urban', dur:'0:47', used:true},
+  {n:'River_Rocks_Closeup.mp4', tag:'Nature', dur:'0:33', used:false},
+  {n:'Traffic_Timelapse_Rain.mp4', tag:'Timelapse', dur:'3:20', used:false},
+  {n:'BRoll_Hands_Typing.mp4', tag:'B-Roll', dur:'0:22', used:false}
+].map((c,i)=>({...c, id:'c'+i, fav:false, path:'/volume1/clips/'+c.tag.toLowerCase().replace('-','')+'/'+c.n}));
+
+let activeTag = 'All';
+let usedFilter = 'All';
+
+function starIcon(filled){
+  return '<svg width="16" height="16" viewBox="0 0 24 24" fill="'+(filled?'var(--star)':'none')+'" stroke="'+(filled?'var(--star)':'var(--mid)')+'" stroke-width="2"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9 12 2"/></svg>';
+}
+function copyIcon(){
+  return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+}
+function playIcon(){
+  return '<svg width="22" height="22" viewBox="0 0 24 24" fill="white" opacity="0.9"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+}
+
+const chipsEl = document.getElementById('chips');
+function renderChips(){
+  chipsEl.innerHTML = '';
+  ['All', ...TAGS].forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (t === activeTag ? ' active' : '');
+    b.textContent = t;
+    b.onclick = () => { activeTag = t; renderChips(); renderGrid(); };
+    chipsEl.appendChild(b);
+  });
+}
+
+const toggleEl = document.getElementById('usedToggle');
+function renderToggle(){
+  toggleEl.innerHTML = '';
+  ['All','Used','Unused'].forEach(t => {
+    const b = document.createElement('button');
+    b.className = t === usedFilter ? 'active' : '';
+    b.textContent = t;
+    b.onclick = () => { usedFilter = t; renderToggle(); renderGrid(); };
+    toggleEl.appendChild(b);
+  });
+}
+
+function matches(c){
+  if (activeTag !== 'All' && c.tag !== activeTag) return false;
+  if (usedFilter === 'Used' && !c.used) return false;
+  if (usedFilter === 'Unused' && c.used) return false;
+  return true;
+}
+
+const gridEl = document.getElementById('grid');
+function renderGrid(){
+  gridEl.innerHTML = '';
+  clips.filter(matches).forEach(c => {
+    const colorVar = 'var(' + COLORVAR[c.tag] + ')';
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="thumb" style="background:${colorVar};">${playIcon()}</div>
+      <div class="card-body">
+        <div class="title-row">
+          <span class="filename" title="${c.n}">${c.n}</span>
+          <button class="star-btn" data-fav="${c.id}">${starIcon(c.fav)}</button>
+        </div>
+        <div class="meta-row">
+          <span>${c.dur}</span>
+          <span class="dot" style="background:${c.used ? 'var(--success)' : 'var(--rule)'};"></span>
+          <span>${c.used ? 'Used' : 'Unused'}</span>
+        </div>
+        <button class="copy-btn" data-copy="${c.id}">${copyIcon()}<span data-copylabel="${c.id}">Copy path</span></button>
+      </div>`;
+    gridEl.appendChild(card);
+  });
+
+  gridEl.querySelectorAll('[data-fav]').forEach(btn => {
+    btn.onclick = () => {
+      const clip = clips.find(x => x.id === btn.getAttribute('data-fav'));
+      clip.fav = !clip.fav;
+      renderGrid();
+      renderFavs();
+    };
+  });
+  gridEl.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.getAttribute('data-copy');
+      const clip = clips.find(x => x.id === id);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(clip.path).catch(() => {});
+      }
+      const label = document.querySelector('[data-copylabel="' + id + '"]');
+      const prev = label.textContent;
+      label.textContent = 'Copied';
+      setTimeout(() => { label.textContent = prev; }, 1200);
+    };
+  });
+}
+
+const sidebarEl = document.getElementById('sidebar');
+const favListEl = document.getElementById('favList');
+const favEmptyEl = document.getElementById('favEmpty');
+const favCountEl = document.getElementById('favCount');
+let sidebarOpen = false;
+document.getElementById('favToggle').onclick = () => {
+  sidebarOpen = !sidebarOpen;
+  sidebarEl.style.display = sidebarOpen ? 'block' : 'none';
+};
+function renderFavs(){
+  const favs = clips.filter(c => c.fav);
+  favCountEl.textContent = favs.length;
+  favListEl.innerHTML = '';
+  favEmptyEl.style.display = favs.length ? 'none' : 'block';
+  favs.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'fav-row';
+    row.title = c.n;
+    row.textContent = c.n;
+    favListEl.appendChild(row);
+  });
+}
+
+renderChips();
+renderToggle();
+renderGrid();
+renderFavs();
+</script>
+</body>
+</html>

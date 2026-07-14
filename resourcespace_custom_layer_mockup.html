@@ -1,0 +1,160 @@
+<h2 class="sr-only">Interactive mockup of a custom clip-library layer: topic chip filters, a used/unused toggle, one-click copy file path, and a favorites sidebar.</h2>
+<div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
+  <div id="chips" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <div id="usedToggle" style="display:flex; border:0.5px solid var(--border-strong); border-radius:var(--radius); overflow:hidden;"></div>
+    <button id="favToggle" style="display:flex; align-items:center; gap:6px; height:32px; padding:0 10px; font-size:13px;">
+      <i class="ti ti-star" style="font-size:16px;" aria-hidden="true"></i>
+      <span id="favCount">0</span>
+    </button>
+  </div>
+</div>
+
+<div style="display:flex; gap:16px; align-items:flex-start;">
+  <div id="grid" style="flex:1; min-width:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;"></div>
+  <div id="sidebar" style="display:none; width:180px; flex-shrink:0; background:var(--surface-1); border-radius:12px; padding:12px;">
+    <p style="font-size:13px; font-weight:500; margin:0 0 8px;">Favorites</p>
+    <div id="favList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <p id="favEmpty" style="font-size:12px; color:var(--text-muted); margin:0;">Star a clip to pin it here.</p>
+  </div>
+</div>
+
+<script>
+const TAGS = ['Drone','Interview','B-Roll','Nature','Urban','Timelapse'];
+const RAMP = {Drone:'blue',Interview:'coral',BRoll:'gray','B-Roll':'gray',Nature:'green',Urban:'purple',Timelapse:'amber'};
+const clips = [
+  {n:'Drone_Sunset_Ridge_04.mp4', tag:'Drone', dur:'0:42', used:true},
+  {n:'Interview_JohnB_Take3.mov', tag:'Interview', dur:'4:15', used:false},
+  {n:'Market_Crowd_Handheld.mp4', tag:'Urban', dur:'1:08', used:false},
+  {n:'Forest_Canopy_Pan.mp4', tag:'Nature', dur:'0:55', used:true},
+  {n:'Skyline_Timelapse_Dusk.mp4', tag:'Timelapse', dur:'2:30', used:false},
+  {n:'BRoll_Coffee_Pour.mp4', tag:'B-Roll', dur:'0:18', used:true},
+  {n:'Drone_Coastline_Wide.mp4', tag:'Drone', dur:'1:12', used:false},
+  {n:'Interview_MayaK_Take1.mov', tag:'Interview', dur:'6:02', used:false},
+  {n:'Alley_NightWalk.mp4', tag:'Urban', dur:'0:47', used:true},
+  {n:'River_Rocks_Closeup.mp4', tag:'Nature', dur:'0:33', used:false},
+  {n:'Traffic_Timelapse_Rain.mp4', tag:'Timelapse', dur:'3:20', used:false},
+  {n:'BRoll_Hands_Typing.mp4', tag:'B-Roll', dur:'0:22', used:false}
+].map((c,i)=>({...c, id:'c'+i, fav:false, path:'/volume1/clips/'+c.tag.toLowerCase()+'/'+c.n}));
+
+let activeTag = 'All';
+let usedFilter = 'All';
+
+const chipsEl = document.getElementById('chips');
+function renderChips(){
+  chipsEl.innerHTML='';
+  ['All',...TAGS].forEach(t=>{
+    const b=document.createElement('button');
+    b.textContent=t;
+    b.style.cssText='height:30px; padding:0 12px; font-size:13px; border-radius:16px;';
+    if(t===activeTag){
+      const ramp = t==='All' ? null : RAMP[t];
+      b.style.border='0.5px solid var(--border-accent)';
+      b.style.background = 'var(--bg-accent)';
+      b.style.color = 'var(--text-accent)';
+    }
+    b.onclick=()=>{activeTag=t; renderChips(); renderGrid();};
+    chipsEl.appendChild(b);
+  });
+}
+
+const toggleEl = document.getElementById('usedToggle');
+function renderToggle(){
+  toggleEl.innerHTML='';
+  ['All','Used','Unused'].forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.textContent=t;
+    b.style.cssText='height:30px; padding:0 12px; font-size:13px; border:none; border-radius:0;'+(i<2?'border-right:0.5px solid var(--border-strong);':'');
+    if(t===usedFilter){ b.style.background='var(--surface-1)'; b.style.fontWeight='500'; }
+    b.onclick=()=>{usedFilter=t; renderToggle(); renderGrid();};
+    toggleEl.appendChild(b);
+  });
+}
+
+const gridEl = document.getElementById('grid');
+function matches(c){
+  if(activeTag!=='All' && c.tag!==activeTag) return false;
+  if(usedFilter==='Used' && !c.used) return false;
+  if(usedFilter==='Unused' && c.used) return false;
+  return true;
+}
+
+function renderGrid(){
+  gridEl.innerHTML='';
+  clips.filter(matches).forEach(c=>{
+    const ramp = RAMP[c.tag];
+    const card=document.createElement('div');
+    card.className='c-'+ramp;
+    card.style.cssText='background:var(--surface-1); border-radius:12px; overflow:hidden; display:flex; flex-direction:column;';
+    card.innerHTML=`
+      <div class="c-${ramp}" style="position:relative; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; background:var(--bg-${ramp==='blue'||ramp==='green'||ramp==='amber'?ramp:'accent'});">
+      </div>
+      <div style="padding:8px 10px 10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <span style="font-size:12px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${c.n}">${c.n}</span>
+          <button data-fav="${c.id}" aria-label="Toggle favorite" style="border:none; padding:2px; height:22px; width:22px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <i class="ti ${c.fav?'ti-star':'ti-star'}" style="font-size:16px; color:${c.fav?'var(--text-warning)':'var(--text-muted)'};" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; margin-top:4px;">
+          <span style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">${c.dur}</span>
+          <span style="width:6px; height:6px; border-radius:50%; background:${c.used?'var(--fill-success)':'var(--border-strong)'};" title="${c.used?'Used':'Unused'}"></span>
+          <span style="font-size:11px; color:var(--text-muted);">${c.used?'Used':'Unused'}</span>
+        </div>
+        <button data-copy="${c.id}" style="margin-top:6px; width:100%; height:26px; font-size:11px; display:flex; align-items:center; justify-content:center; gap:4px;">
+          <i class="ti ti-copy" style="font-size:13px;" aria-hidden="true"></i>
+          <span data-copylabel="${c.id}">Copy path</span>
+        </button>
+      </div>`;
+    gridEl.appendChild(card);
+  });
+
+  gridEl.querySelectorAll('[data-fav]').forEach(btn=>{
+    btn.onclick=()=>{
+      const id=btn.getAttribute('data-fav');
+      const clip=clips.find(x=>x.id===id);
+      clip.fav=!clip.fav;
+      renderGrid();
+      renderFavs();
+    };
+  });
+  gridEl.querySelectorAll('[data-copy]').forEach(btn=>{
+    btn.onclick=()=>{
+      const id=btn.getAttribute('data-copy');
+      const clip=clips.find(x=>x.id===id);
+      try{ navigator.clipboard.writeText(clip.path); }catch(e){}
+      const label=document.querySelector('[data-copylabel="'+id+'"]');
+      const prev=label.textContent;
+      label.textContent='Copied';
+      setTimeout(()=>{label.textContent=prev;},1200);
+    };
+  });
+}
+
+const sidebarEl = document.getElementById('sidebar');
+const favListEl = document.getElementById('favList');
+const favEmptyEl = document.getElementById('favEmpty');
+const favCountEl = document.getElementById('favCount');
+let sidebarOpen=false;
+document.getElementById('favToggle').onclick=()=>{
+  sidebarOpen=!sidebarOpen;
+  sidebarEl.style.display=sidebarOpen?'block':'none';
+};
+function renderFavs(){
+  const favs=clips.filter(c=>c.fav);
+  favCountEl.textContent=favs.length;
+  favListEl.innerHTML='';
+  favEmptyEl.style.display=favs.length?'none':'block';
+  favs.forEach(c=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:flex; align-items:center; justify-content:space-between; gap:6px;';
+    row.innerHTML=`<span style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${c.n}">${c.n}</span>`;
+    favListEl.appendChild(row);
+  });
+}
+
+renderChips();
+renderToggle();
+renderGrid();
+renderFavs();
+</script>
